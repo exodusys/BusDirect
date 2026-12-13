@@ -380,7 +380,19 @@ function optTransfers(j){
       const mps=(w.distance&&w.duration)?Math.min(1.6,Math.max(0.9,w.distance/w.duration)):1.33;
       const fac=(w.distance&&cur>0)?Math.min(1.8,Math.max(1.1,w.distance/cur)):1.3;
       const dep=+new Date(b.startTime);
+      const nmz=x=>String(x?.name||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+      const pid=x=>x&&(x.parentId||x.parentStation||'');
+      const same=(x,y)=>!!(x&&y&&((x.stopId&&x.stopId===y.stopId)||(pid(x)&&pid(x)===pid(y))||(nmz(x)&&nmz(x)===nmz(y)&&dm(x,y)<400)));
+      if(same(a.to,b.from)) continue;      // déjà au même arrêt
       let best=null,bd=cur-30;
+      // 1) même arrêt que le prochain départ : on y descend directement
+      (a.intermediateStops||[]).forEach((st,k)=>{
+        if(best||st.cancelled||st.dropoffType==='NOT_ALLOWED'||!same(st,b.from)) return;
+        const arr=+new Date(st.arrival||st.departure||0); if(!arr) return;
+        const d=dm(st,b.from), walkS=isFinite(d)?Math.round(d*fac/mps):0;
+        if(arr+(walkS+60)*1000<=dep) best={st,k,d:isFinite(d)?d:0,walkS,same:true};
+      });
+      if(best) bd=-1;
       (a.intermediateStops||[]).forEach((st,k)=>{
         if(st.cancelled||st.dropoffType==='NOT_ALLOWED') return;
         const arr=+new Date(st.arrival||st.departure||0); if(!arr) return;
@@ -399,7 +411,8 @@ function optTransfers(j){
         endTime:new Date(we).toISOString(),scheduledEndTime:new Date(we).toISOString(),duration:best.walkS,distance:Math.round(best.d*fac),
         _coords:[[st.lon,st.lat],[b.from.lon,b.from.lat]]};
       delete nw.legGeometry; delete nw.steps;
-      L[i]=na; L[i+1]=nw;
+      if(best.same&&best.d<30){ na.to={...na.to,...b.from,arrival:arr}; L.splice(i,2,na) }   // même arrêt : plus de marche
+      else { L[i]=na; L[i+1]=nw; }
     }
   }catch(e){} });
   return j;
