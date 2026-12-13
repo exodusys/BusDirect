@@ -357,7 +357,7 @@ async function plan(dest, time, cursor, from, quick){
   for(const q of (quick?[fast,qs,light]:[qs,light])) for(const v of tries){
     try{ const r=await fetch(`${API}/${v}/plan?${q}`); if(r.ok){if(planVersion!==v){planVersion=v;try{localStorage.setItem('bd_planv',v)}catch{}}
         const j=await r.json(); if(q===fast&&!cursor&&!(j.itineraries||[]).length) break;    
-        return optTransfers(j);}
+        try{ return optTransfers(j) }catch(e){ return j } }
       if(r.status===404) continue; if(r.status>=400&&r.status<500&&q===light) break }catch(e){}
   }
   throw new Error('plan');
