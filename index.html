@@ -794,7 +794,7 @@ async function loadJourneys(force){ lastListLoad=Date.now();
     if(!data.length){box.innerHTML='<div class="card glass empty">Aucun départ à proximité.</div>';return}
     setListTitle();
     renderJourneyList(); { const liveCandidates=lastJourneys.filter(it=>(it.legs||[]).some(l=>l.mode!=='WALK'&&l.tripId&&+new Date(l.startTime)<=Date.now()+30*60000&&+new Date(l.endTime)>Date.now()-30*60000)).slice(0,5); Promise.all(liveCandidates.map(liveRefreshIt)).then(r=>{ if(r.some(Boolean)&&gen===jGen) renderJourneyList() }) }    
-  }catch(e){ if(gen===jGen&&(first||!lastJourneys.length)) box.innerHTML='<div class="card glass empty">Impossible de joindre Transitous. Tire vers le bas ou appuie sur Maintenant pour réessayer.<pre style="white-space:pre-wrap;font-size:11px;text-align:left;margin-top:8px">'+esc(String(e&&e.message||e)+'\n'+String(e&&e.stack||'').slice(0,600))+'</pre></div>'; }
+  }catch(e){ if(gen===jGen&&(first||!lastJourneys.length)) box.innerHTML='<div class="card glass empty">Impossible de joindre Transitous. Tire vers le bas ou appuie sur Maintenant pour réessayer.</div>'; }
   finally{ if(gen===jGen){ loading=false; $('#jrHead').classList.remove('busy'); if(box.querySelector(':scope > .spin')&&!lastJourneys.length) box.innerHTML='<div class="card glass empty">Aucun départ trouvé. Appuie sur Maintenant pour réessayer.</div>' } }
 }
 let shown=5;
