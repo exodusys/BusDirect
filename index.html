@@ -390,7 +390,7 @@ function cleanList(all){
   const seen=new Set();
   return all.filter(it=>{
     const f=firstTransit(it); if(!f) return false;
-    const k=`${f.routeShortName}|${f.from?.name}|${f.scheduledStartTime||f.startTime}`;
+    const k=f.tripId?('trip|'+f.tripId):`${f.routeShortName}|${f.from?.name}|${f.scheduledStartTime||f.startTime}`;
     if(seen.has(k)) return false; seen.add(k);
     return new Date(f.startTime)>(planTime?+planTime:Date.now())-60000;
   }).sort((a,b)=>new Date(firstTransit(a).startTime)-new Date(firstTransit(b).startTime));
