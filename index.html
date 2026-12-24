@@ -1106,8 +1106,21 @@ function lineColor(l){
   if(l.routeColor&&l.routeColor.toLowerCase()!=='ffffff') return ['#'+l.routeColor, l.routeTextColor?'#'+l.routeTextColor:'#fff'];
   return MODE_COLOR[l.mode]||['#636e80','#fff'];
 }
-function badge(l,size){const [bg,fg]=lineColor(l);const rail=/RAIL|LONG|SUBURBAN/.test(l.mode);
-  return `<span class="lb ${size}${rail?' rail':''}" style="background:${bg};color:${fg}">${esc(l.routeShortName||l.displayName||'?')}</span>`}
+/* métro, tram, bus, train et bateau : logo SVG propre dans le badge */
+const isMetroLeg=l=>/^(SUBWAY|METRO)$/i.test(l?.mode||'');
+const isTramLeg=l=>/^TRAM/i.test(l?.mode||'');
+const isBusLeg=l=>/^(BUS|COACH|TROLLEYBUS)$/i.test(l?.mode||'');
+const isTrainLeg=l=>/RAIL|LONG_DISTANCE|SUBURBAN|TRAIN/i.test(l?.mode||'')&&!isMetroLeg(l)&&!isTramLeg(l);
+const isBoatLeg=l=>/^(FERRY|BOAT)$/i.test(l?.mode||'');
+const metroSvg=(sz=16)=>`<svg class="metro-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9.2"/><path d="M6.8 16.8V7.4l5.2 5.8 5.2-5.8v9.4"/></svg>`;
+const tramSvg=(sz=16)=>`<svg class="tram-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7.5 2.8h9M12 2.8L8.6 6.4h6.8L12 2.8M12 6.4v1.8"/><rect x="4.6" y="8.2" width="14.8" height="9.6" rx="2.2"/><path d="M4.6 12.6h14.8M9.4 8.2v4.4M14.6 8.2v4.4"/><circle cx="8.2" cy="15.4" r=".4" fill="currentColor"/><circle cx="15.8" cy="15.4" r=".4" fill="currentColor"/><path d="M7 17.8l-2.2 3.4M17 17.8l2.2 3.4M4.8 21.2h14.4"/></svg>`;
+const busSvg=(sz=16)=>`<svg class="bus-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="4.4" y="3.4" width="15.2" height="13.4" rx="2.6"/><path d="M4.4 10.6h15.2M12 3.4v7.2"/><circle cx="8.2" cy="14" r=".4" fill="currentColor"/><circle cx="15.8" cy="14" r=".4" fill="currentColor"/><path d="M7 16.8v3M17 16.8v3M5.4 19.8h2.8M15.8 19.8h2.8"/></svg>`;
+const trainSvg=(sz=16)=>`<svg class="train-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5.4" y="3" width="13.2" height="13.8" rx="3.4"/><path d="M5.4 10.4h13.2"/><circle cx="9" cy="13.8" r=".4" fill="currentColor"/><circle cx="15" cy="13.8" r=".4" fill="currentColor"/><path d="M8.6 16.8L5.8 21M15.4 16.8L18.2 21M4.6 21h14.8"/></svg>`;
+const boatSvg=(sz=16)=>`<svg class="boat-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v7.4M12 4.2l4.6 6.2H12M12 6.4L8.6 10.4H12"/><path d="M3.4 13.4h17.2l-2.4 4.6H5.8z"/><path d="M2.6 21.2c1.8-1.3 3.4-1.3 5.2 0s3.4 1.3 5.2 0 3.4-1.3 5.2 0 2.8 1.1 4.2.4"/></svg>`;
+const modeSvg=(l,sz=16)=>isMetroLeg(l)?metroSvg(sz):isTramLeg(l)?tramSvg(sz):isBusLeg(l)?busSvg(sz):isTrainLeg(l)?trainSvg(sz):isBoatLeg(l)?boatSvg(sz):'';
+const modeLabel=l=>isMetroLeg(l)?'Métro':isTramLeg(l)?'Tram':isBusLeg(l)?'Bus':isTrainLeg(l)?'Train':isBoatLeg(l)?'Bateau':'';
+function badge(l,size){const [bg,fg]=lineColor(l);const rail=/RAIL|LONG|SUBURBAN/.test(l.mode);const lbl=modeLabel(l);
+  return `<span class="lb ${size}${rail?' rail':''}${lbl?' '+lbl.toLowerCase().replace('é','e'):''}" style="background:${bg};color:${fg}${lbl?';gap:4px':''}"${lbl?' title="'+lbl+'" aria-label="'+lbl+' ligne '+esc(l.routeShortName||l.displayName||'')+'"':''}>${modeSvg(l,size==='main'?21:14)}${esc(l.routeShortName||l.displayName||'?')}</span>`}
 function fmtDay(d){const t=new Date(d);return t.toLocaleDateString('fr-CH',{weekday:'short',day:'numeric',month:'short'})}
 function fmtMapCountdown(at){const t=fmtCd(Number(at));return t==='à quai'?t:'dans '+t}
 setInterval(()=>document.querySelectorAll('#mapSub .map-countdown').forEach(el=>{const text=fmtMapCountdown(el.dataset.at);if(el.textContent!==text)el.textContent=text}),1000);
@@ -1192,7 +1205,7 @@ function alertsOf(it){
       if(sk.length||ad.length) out.push({leg:l,title:'Déviation',head:sk.length?`Arrêt${sk.length>1?'s':''} non desservi${sk.length>1?'s':''} : ${sk.join(', ')}`:`Arrêt${ad.length>1?'s':''} de remplacement : ${ad.join(', ')}`,
         desc:[sk.length?`La ligne ${l.routeShortName||''} est déviée et ne s'arrête pas ${sk.length>1?'à ces arrêts':'à cet arrêt'}.`:'',ad.length?`Arrêt${ad.length>1?'s':''} de remplacement : ${ad.join(', ')}.`:''].filter(Boolean).join(' ').replace(/  +/g,' '),url:'',detour:true,auto:true});
     }
-    for(const [pl,w] of [[l.from,'départ'],[l.to,'arrivée']]) if(trackChanged(pl)){ const lab=/RAIL|TRAIN|SUBWAY|METRO|FUNICULAR/i.test(l.mode||'')?'Voie':'Quai';
+    for(const [pl,w] of [[l.from,'départ'],[l.to,'arrivée']]) if(trackChanged(pl)){ const lab=/RAIL|TRAIN|FUNICULAR/i.test(l.mode||'')?'Voie':'Quai';
       out.push({leg:l,title:`${lab} modifié${lab==='Voie'?'e':''}`,head:`${pl.name} : ${lab.toLowerCase()} ${pl.track} au lieu de ${pl.scheduledTrack}`,desc:`Le ${w} de la ligne ${l.routeShortName||''} se fait ${lab==='Voie'?'voie':'quai'} ${pl.track}.`.replace(/  +/g,' '),url:'',works:false,track:true}) }    
     if(l.cancelled||l.canceled) out.push({leg:l,title:'Interruption',head:`Course supprimée : ${l.routeShortName||''} ${l.from?.name||''} → ${l.to?.name||''}`.trim(),desc:'',url:'',cancel:true});
   });
@@ -1247,8 +1260,10 @@ function journeyHTML(it,i,tracked,suppressStartWalk=false){
   const isRail=l=>/RAIL|TRAIN|SUBWAY|METRO|FUNICULAR|LONG|SUBURBAN|NIGHT|HIGHSPEED|REGIONAL/i.test(l.mode||'')||/^(IC|ICE|IR|IRE|RE|R|S|EC|EN|TGV|TER|RJX?|NJ|PE|EXT|RB|S\d+)\b/i.test(String(l.routeShortName||l.displayName||'').trim());
   const railStops=new Set(transit.filter(isRail).flatMap(l=>[nrmS(l.from?.name),nrmS(l.to?.name)]));    
   const stopLine=(pl,l,lbl,ctx,trk)=>{ if(!pl) return ''; const nm=lbl||pl.name||''; const rail=l.mode==='WALK'?railStops.has(nrmS(pl.name)):isRail(l);
-    const gare=!lbl&&(rail||(l.mode!=='WALK'&&/\bgare\b|\bbahnhof\b|\bstation\b/i.test(nm)));
-    const th=trackHTML(trk&&trk.name?trk:pl,ctx||l); return `${gare?'<span class="gare"><i class=gi-train></i> Gare</span> ':''}${esc(nm)}${th?` · ${rail?'Voie':'Quai'} ${th}`:''}` };
+    const kl=[l,ctx].find(x=>modeLabel(x)), klbl=kl?modeLabel(kl):'';
+    const gare=!lbl&&!kl&&(rail||(l.mode!=='WALK'&&/\bgare\b|\bbahnhof\b|\bstation\b/i.test(nm)));
+    const th=trackHTML(trk&&trk.name?trk:pl,ctx||l); const pre=!lbl&&kl?`<span class="gare" style="color:${lineColor(kl)[0]}">${modeSvg(kl,16)} ${klbl==='Train'?'Gare':klbl}</span> `:gare?'<span class="gare"><i class=gi-train></i> Gare</span> ':'';
+    return `${pre}${esc(nm)}${th?` · ${klbl==='Train'||(!kl&&rail)?'Voie':'Quai'} ${th}`:''}` };
   const legs=it.legs.map((l,li)=>({l,li})).filter(({l,li})=>!(suppressStartWalk&&li===0&&l.mode==='WALK')).map(({l,li})=>`<div class="leg${l.mode==='WALK'?' walk-row':''}${legCancelled(l)?' leg-cx':''}"${l.mode==='WALK'?` data-act="walk" data-leg="${li}"`:(l.mode!=='WALK'&&l.mode!=='BIKE'&&l.mode!=='CAR')?` data-act="stops" data-leg="${li}" role="button" tabindex="0" aria-label="Afficher les arrêts de ${esc(l.routeShortName||l.displayName||'cette ligne')}"`:''}><div class="t">${hm(l.startTime)}</div><div class="bar" style="background:${l.mode==='WALK'?'var(--muted)':lineColor(l)[0]}"></div><div style="flex:1;min-width:0">${l.mode==='WALK'?`<span class="muted"><i class=gi-walk></i> Marche ${Math.max(1,mins(l.duration))} min</span>`:`${badge(l,'mini')} <b>${esc(l.headsign||l.to?.name)}</b>${legCancelled(l)?'<span class="cx-tag">Supprimée</span>':''}`}
     <div class="muted" style="font-size:12px;margin-top:2px">${stopLine(l.from,l,/^start$/i.test(l.from?.name||'')?'Ma position':null,l.mode==='WALK'?it.legs[li-1]:l,l.mode==='WALK'?it.legs[li-1]?.to:undefined)}<br>${stopLine(l.to,l,/^end$/i.test(l.to?.name||'')?'Destination':null,l.mode==='WALK'?it.legs[li+1]:l,l.mode==='WALK'?it.legs[li+1]?.from:undefined)}</div></div></div>`).join('');
   const w0=it.legs[0], walk=!suppressStartWalk&&w0&&w0.mode==='WALK'&&w0!==ft?Math.max(1,mins(w0.duration)):0;
@@ -1262,7 +1277,7 @@ function journeyHTML(it,i,tracked,suppressStartWalk=false){
     ${cxIt?`<div class="cx-band"><i class=gi-noentry></i> Course supprimée${(()=>{const c=it.legs.find(legCancelled);return c&&c!==ft?` · ${esc(c.routeShortName||'')} ${hm(c.startTime)}`:''})()}</div>`:''}
     <div class="jr-top">
       ${ft?badge(ft,'main'):''}
-      <div class="jr-mid"><div class="jr-dir">${esc(ft?.headsign||selDest?.name||'')}</div><div class="jr-stop">${esc(ft?.from?.name||'')}${(()=>{const h=trackHTML(ft?.from,ft);return h?' '+h:''})()}</div></div><div class="cd">${isPast?`<span class="cd-date past">${dmy(depAt)}</span>`:otherDay?`<span class="cd-date">${dmy(depAt)}</span>`:`<span class="cd-t" data-at="${+new Date(depAt)}">${fmtCd(+new Date(depAt))}</span>`}${isPast?'':dl>0?`<span class="late">+${dl} min</span>`:dl<0&&rt?`<span class="early">en avance ${Math.abs(dl)} min</span>`:rt?'<span class="ontime">à l\'heure</span>':'<span class="sched">horaire prévu</span>'}</div></div><div class="jr-times"><div class="tt"><b>${hm(depAt)}</b><small>${otherDay&&inMin>0?'<span class="dep-lbl">départ</span>':inMin<=0?(pastPick?'<span class="dep-lbl">départ</span>':'<span class="ontime">maintenant</span>'):inMin<60?'dans '+inMin+' min':''}${dl>0?` <span class="late">+${dl}′</span>`:''}</small></div><div class="tmid"><span class="tdur">${fmtDur(it.duration)}</span><i class="tline"></i><span class="tsub">${walk?`<i class=gi-walk></i> ${walk}′ · `:''}${it.transfers?it.transfers+' chgt'+(it.transfers>1?'s':''):'Direct'}</span></div><div class="tt r"><b>${hm(it.endTime)}</b><small>arrivée${rt?' <span class="live"></span>':''}</small></div></div><div class="chain">${chain}${al.length?(()=>{const a=al.find(x=>x.cancel)||al.find(x=>x.repl)||al.find(x=>x.detour)||al.find(x=>x.works)||al[0];return `<button type="button" class="leg-al chain-al${a.cancel?' bad':''}" data-act="alerts" aria-label="Infos trafic"${al.length>1?` data-n="${al.length}"`:''}>${a.cancel?'<i class=gi-noentry></i>':a.detour?'<i class=gi-detour></i>':a.repl?'<i class=gi-warn></i>':a.works?'<i class=gi-works></i>':'<i class=gi-warn></i>'}</button>`})():''}</div><div class="legs">${alertDetails(al)}${legs}<div class="row jp-action-bar glass" style="margin-top:8px">
+      <div class="jr-mid"><div class="jr-dir">${esc(ft?.headsign||selDest?.name||'')}</div><div class="jr-stop">${modeSvg(ft)?`<span style="color:${lineColor(ft)[0]}">${modeSvg(ft,15)}</span> `:''}${esc(ft?.from?.name||'')}${(()=>{const h=trackHTML(ft?.from,ft);return h?' '+h:''})()}</div></div><div class="cd">${isPast?`<span class="cd-date past">${dmy(depAt)}</span>`:otherDay?`<span class="cd-date">${dmy(depAt)}</span>`:`<span class="cd-t" data-at="${+new Date(depAt)}">${fmtCd(+new Date(depAt))}</span>`}${isPast?'':dl>0?`<span class="late">+${dl} min</span>`:dl<0&&rt?`<span class="early">en avance ${Math.abs(dl)} min</span>`:rt?'<span class="ontime">à l\'heure</span>':'<span class="sched">horaire prévu</span>'}</div></div><div class="jr-times"><div class="tt"><b>${hm(depAt)}</b><small>${otherDay&&inMin>0?'<span class="dep-lbl">départ</span>':inMin<=0?(pastPick?'<span class="dep-lbl">départ</span>':'<span class="ontime">maintenant</span>'):inMin<60?'dans '+inMin+' min':''}${dl>0?` <span class="late">+${dl}′</span>`:''}</small></div><div class="tmid"><span class="tdur">${fmtDur(it.duration)}</span><i class="tline"></i><span class="tsub">${walk?`<i class=gi-walk></i> ${walk}′ · `:''}${it.transfers?it.transfers+' chgt'+(it.transfers>1?'s':''):'Direct'}</span></div><div class="tt r"><b>${hm(it.endTime)}</b><small>arrivée${rt?' <span class="live"></span>':''}</small></div></div><div class="chain">${chain}${al.length?(()=>{const a=al.find(x=>x.cancel)||al.find(x=>x.repl)||al.find(x=>x.detour)||al.find(x=>x.works)||al[0];return `<button type="button" class="leg-al chain-al${a.cancel?' bad':''}" data-act="alerts" aria-label="Infos trafic"${al.length>1?` data-n="${al.length}"`:''}>${a.cancel?'<i class=gi-noentry></i>':a.detour?'<i class=gi-detour></i>':a.repl?'<i class=gi-warn></i>':a.works?'<i class=gi-works></i>':'<i class=gi-warn></i>'}</button>`})():''}</div><div class="legs">${alertDetails(al)}${legs}<div class="row jp-action-bar glass" style="margin-top:8px">
       ${tracked?`<button class="btn ghost sm" data-act="untrack">Retirer du suivi</button>`:`<button class="btn sm" data-act="track">＋ Suivre ce parcours</button>`}<button class="btn ghost sm" data-act="map"><i class=gi-map></i> Carte</button></div></div></div>`;
 }
 function bindJourneys(box,list,tracked){
@@ -1383,7 +1398,7 @@ function openStopsPage(li){
     const s0=b, list=trip.stops.slice(s0,e+1), c=lineColor(l)[0];
     box._v={trip,l,s0,e,b};
     box.innerHTML=`<div class="stl-in" style="--c:${c};height:${list.length*STL_H}px"><i class="stl-rail"></i>`+list.map((st,k)=>{const gi=s0+k, me=gi===b||gi===e;
-      return `<div class="stl-r${gi<b?' pre':''}${me?' me':''}${st.cancelled?' cancel':''}${st.added?' added':''}" style="top:${k*STL_H}px" data-gi="${gi}"><i></i><span>${esc(st.name)}${st.added?' <em class="stl-add">remplacement</em>':''}</span><small>${st.cancelled?'Supprimé':hm(gi!==e?st.t:st.arr)}</small></div>`}).join('')
+      return `<div class="stl-r${gi<b?' pre':''}${me?' me':''}${st.cancelled?' cancel':''}${st.added?' added':''}" style="top:${k*STL_H}px" data-gi="${gi}"><i></i><span>${modeSvg(l)?`<span style="color:${c}">${modeSvg(l,15)}</span> `:''}${esc(st.name)}${st.added?' <em class="stl-add">remplacement</em>':''}</span><small>${st.cancelled?'Supprimé':hm(gi!==e?st.t:st.arr)}</small></div>`}).join('')
       +`<div class="stl-veh" style="--c:${c}"></div></div>`;
     stopsAlert(pg,l); jpMoveVehicles();
     /* BusDirect: appuyer sur un arrêt de la liste n'ouvre plus la page des départs */    
@@ -2084,7 +2099,7 @@ async function openMap(it,walkLeg){
   $('#mapView').classList.add('open');
   renderWalkCardInstant(mapIt);
   const ft=firstTransit(mapIt);
-  $('#mapTitle').textContent=ft?`${ft.routeShortName||''} → ${ft.headsign||selDest?.name||''}`:'Parcours';
+  $('#mapTitle').innerHTML=ft?`${badge(ft,'mini')} → ${esc(ft.headsign||selDest?.name||'')}`:'Parcours';
   $('#mapSub').textContent=`${hm(mapIt.startTime)} → ${hm(mapIt.endTime)} · ${fmtDur(mapIt.duration)}`;
   try{await loadMapLib()}catch{toast('Impossible de charger la carte');return}
   mapDark=document.documentElement.dataset.theme==='dark';  
@@ -2510,7 +2525,7 @@ function renderMapSteps(){
   const segs=mapIt.legs.map((l,i)=>({l,i,w:l.mode==='WALK',m:Math.max(1,mins(l.duration))})).filter(x=>!(mapIt._hideStartWalk&&x.i===0&&x.w));    
   if(segs.length&&!segs[0].w&&!mapIt._hideStartWalk) segs.unshift({l:{mode:'WALK'},i:-1,w:true,m:1});    
   const savedScroll=el.scrollLeft;el.classList.add('glass');
-  el.innerHTML=segs.map((x,k)=>{const [bg,fg]=x.w?['#1f4f80','#c9d3dd']:lineColor(x.l);return `<div class="ms-item${x.w?' walk-item':''}" style="--bg:${bg};--fg:${fg};z-index:${segs.length-k}"><button type="button" class="ms${x.w?' w':''}${/RAIL|LONG|SUBURBAN/.test(x.l.mode||'')?' rail':''}" data-i="${x.i}"${x.w&&k===0?' data-first="1"':''}>${x.w?WALK_IC:`<b>${esc(x.l.routeShortName||x.l.displayName||'?')}</b>`}</button>${!x.w&&mapLegNotices(x.l).length?`<button type="button" class="ms-notice" data-notice="${x.i}" aria-label="Travaux et perturbations"><i class=gi-works></i></button>`:''}</div>`}).join('');
+  el.innerHTML=segs.map((x,k)=>{const [bg,fg]=x.w?['#1f4f80','#c9d3dd']:lineColor(x.l);return `<div class="ms-item${x.w?' walk-item':''}" style="--bg:${bg};--fg:${fg};z-index:${segs.length-k}"><button type="button" class="ms${x.w?' w':''}${/RAIL|LONG|SUBURBAN/.test(x.l.mode||'')?' rail':''}" data-i="${x.i}"${x.w&&k===0?' data-first="1"':''}>${x.w?WALK_IC:`${modeSvg(x.l,19)}<b>${esc(x.l.routeShortName||x.l.displayName||'?')}</b>`}</button>${!x.w&&mapLegNotices(x.l).length?`<button type="button" class="ms-notice" data-notice="${x.i}" aria-label="Travaux et perturbations"><i class=gi-works></i></button>`:''}</div>`}).join('');
   el.classList.toggle('full-width',segs.length>3);el.scrollLeft=savedScroll;
   el.onclick=e=>{e.stopPropagation();if(e.detail!==0&&performance.now()<(el._noClickUntil||0))return;const n=e.target.closest('[data-notice]');if(n){showMapLegNotices(+n.dataset.notice);return}const b=e.target.closest('.ms');if(!b)return;focusStep(+b.dataset.i)};
   setupStepScroll(el);setupStepHints(el);
@@ -2534,7 +2549,7 @@ function focusStep(i,refit){
   if(l.mode==='WALK'){ mapWalk=i; focusWalk(); return }
   if(mapWalk!=null){ mapWalk=null; setRouteDim(false) }
   stopNav(); followVeh=false; $('#btnFollow')?.classList.remove('on');
-  $('#mapTitle').textContent=`${l.routeShortName||''} → ${l.headsign||l.to?.name||''}`;
+  $('#mapTitle').innerHTML=`${badge(l,'mini')} → ${esc(l.headsign||l.to?.name||'')}`;
   $('#mapSub').textContent=`${hm(l.startTime)} ${l.from?.name||''} → ${hm(l.endTime)} ${l.to?.name||''}`;
   // zoom sur le trajet de ce transport : du quai de montée au quai de descente
   const b=new maplibregl.LngLatBounds(); clipLegToPlatforms(legCoords(l),l).forEach(c=>b.extend(c));
@@ -2583,7 +2598,7 @@ function setRouteDim(on){
 function mapFit(){
   mapStepSel=null; try{markMapStep()}catch{} setMapOverview(true);
   if(mapWalk!=null){mapWalk=null;setRouteDim(false);const ft=firstTransit(mapIt);
-    $('#mapTitle').textContent=ft?`${ft.routeShortName||''} → ${ft.headsign||selDest?.name||''}`:'Parcours';
+    $('#mapTitle').innerHTML=ft?`${badge(ft,'mini')} → ${esc(ft.headsign||selDest?.name||'')}`:'Parcours';
     $('#mapSub').textContent=`${hm(mapIt.startTime)} → ${hm(mapIt.endTime)} · ${fmtDur(mapIt.duration)}`}
   if(!mlMap||!mapIt) return;
   const b=new maplibregl.LngLatBounds(); mapIt.legs.forEach((l,i)=>{if(mapIt._hideStartWalk&&i===0&&l.mode==='WALK')return;legCoords(l).forEach(c=>b.extend(c))});
@@ -2912,7 +2927,7 @@ function drawNextStop(){
 }
  
 function decisiveStop(ft){ const now=Date.now();
-  const lab=/RAIL|TRAIN|SUBWAY|METRO|FUNICULAR|LONG|SUBURBAN/i.test(ft.mode||'')?'Voie':'Quai';
+  const lab=/RAIL|TRAIN|FUNICULAR|LONG|SUBURBAN/i.test(ft.mode||'')?'Voie':'Quai';
   return now<+new Date(ft.startTime)?{name:ft.from?.name,at:+new Date(ft.startTime),lbl:'Montée',track:resolvedStopPlatform(ft.from,ft),lab}:{name:ft.to?.name,at:+new Date(ft.endTime),lbl:'Descente',track:resolvedStopPlatform(ft.to,ft),lab} }
 function vehPosAt(t){
   if(!vehState) return null;
@@ -2961,7 +2976,7 @@ async function updateVehicle(){
   const ft=activeLeg(mapIt); if(!ft) return;
   const lk=(ft.tripId||'')+'|'+ft.startTime;
   if(lk!==vehLegKey){ vehLegKey=lk; delayTarget=0; delayShown=null; vehShown=null; vehKm=null; liveFix={at:0,until:0}; apprMks.forEach(m=>m.remove()); apprMks.clear();    
-    const ttl=$('#mapTitle'); if(ttl&&mapWalk==null) ttl.textContent=`${ft.routeShortName||''} → ${ft.headsign||ft.to?.name||''}` }
+    const ttl=$('#mapTitle'); if(ttl&&mapWalk==null) ttl.innerHTML=`${badge(ft,'mini')} → ${esc(ft.headsign||ft.to?.name||'')}` }
    
   if(!vehMk){ const n0=Date.now(), tc=tripCache[ft.tripId]; let q=null;
     if(tc&&tc.cum){ vehState={kind:'trip',trip:tc}; q=vehPosAt(n0) }
