@@ -1122,7 +1122,7 @@ const boatSvg=(sz=16)=>`<svg class="boat-ic" viewBox="0 0 24 24" width="${sz}" h
 const modeSvg=(l,sz=16)=>isMetroLeg(l)?metroSvg(sz):isTramLeg(l)?tramSvg(sz):isBusLeg(l)?busSvg(sz):isTrainLeg(l)?trainSvg(sz):isBoatLeg(l)?boatSvg(sz):'';
 const modeLabel=l=>isMetroLeg(l)?'Métro':isTramLeg(l)?'Tram':isBusLeg(l)?'Bus':isTrainLeg(l)?'Train':isBoatLeg(l)?'Bateau':'';
 function badge(l,size){const [bg,fg]=lineColor(l);const rail=/RAIL|LONG|SUBURBAN/.test(l.mode);const lbl=modeLabel(l);
-  return `<span class="lb ${size}${rail?' rail':''}${lbl?' '+lbl.toLowerCase().replace('é','e'):''}" style="background:${bg};color:${fg}${lbl?';gap:4px':''}"${lbl?' title="'+lbl+'" aria-label="'+lbl+' ligne '+esc(l.routeShortName||l.displayName||'')+'"':''}>${modeSvg(l,size==='main'?21:14)}${esc(l.routeShortName||l.displayName||'?')}</span>`}
+  return `<span class="lb ${size}${rail?' rail':''}${lbl?' '+lbl.toLowerCase().replace('é','e'):''}" style="background:${bg};color:${fg}"${lbl?' title="'+lbl+'" aria-label="'+lbl+' ligne '+esc(l.routeShortName||l.displayName||'')+'"':''}>${esc(l.routeShortName||l.displayName||'?')}</span>`}
 function fmtDay(d){const t=new Date(d);return t.toLocaleDateString('fr-CH',{weekday:'short',day:'numeric',month:'short'})}
 function fmtMapCountdown(at){const t=fmtCd(Number(at));return t==='à quai'?t:'dans '+t}
 setInterval(()=>document.querySelectorAll('#mapSub .map-countdown').forEach(el=>{const text=fmtMapCountdown(el.dataset.at);if(el.textContent!==text)el.textContent=text}),1000);
@@ -2527,7 +2527,7 @@ function renderMapSteps(){
   const segs=mapIt.legs.map((l,i)=>({l,i,w:l.mode==='WALK',m:Math.max(1,mins(l.duration))})).filter(x=>!(mapIt._hideStartWalk&&x.i===0&&x.w));    
   if(segs.length&&!segs[0].w&&!mapIt._hideStartWalk) segs.unshift({l:{mode:'WALK'},i:-1,w:true,m:1});    
   const savedScroll=el.scrollLeft;el.classList.add('glass');
-  el.innerHTML=segs.map((x,k)=>{const [bg,fg]=x.w?['#1f4f80','#c9d3dd']:lineColor(x.l);return `<div class="ms-item${x.w?' walk-item':''}" style="--bg:${bg};--fg:${fg};z-index:${segs.length-k}"><button type="button" class="ms${x.w?' w':''}${/RAIL|LONG|SUBURBAN/.test(x.l.mode||'')?' rail':''}" data-i="${x.i}"${x.w&&k===0?' data-first="1"':''}>${x.w?WALK_IC:`${modeSvg(x.l,19)}<b>${esc(x.l.routeShortName||x.l.displayName||'?')}</b>`}</button>${!x.w&&mapLegNotices(x.l).length?`<button type="button" class="ms-notice" data-notice="${x.i}" aria-label="Travaux et perturbations"><i class=gi-works></i></button>`:''}</div>`}).join('');
+  el.innerHTML=segs.map((x,k)=>{const [bg,fg]=x.w?['#1f4f80','#c9d3dd']:lineColor(x.l);return `<div class="ms-item${x.w?' walk-item':''}" style="--bg:${bg};--fg:${fg};z-index:${segs.length-k}"><button type="button" class="ms${x.w?' w':''}${/RAIL|LONG|SUBURBAN/.test(x.l.mode||'')?' rail':''}" data-i="${x.i}"${x.w&&k===0?' data-first="1"':''}>${x.w?WALK_IC:`<b>${esc(x.l.routeShortName||x.l.displayName||'?')}</b>`}</button>${!x.w&&mapLegNotices(x.l).length?`<button type="button" class="ms-notice" data-notice="${x.i}" aria-label="Travaux et perturbations"><i class=gi-works></i></button>`:''}</div>`}).join('');
   el.classList.toggle('full-width',segs.length>3);el.scrollLeft=savedScroll;
   el.onclick=e=>{e.stopPropagation();if(e.detail!==0&&performance.now()<(el._noClickUntil||0))return;const n=e.target.closest('[data-notice]');if(n){showMapLegNotices(+n.dataset.notice);return}const b=e.target.closest('.ms');if(!b)return;focusStep(+b.dataset.i)};
   setupStepScroll(el);setupStepHints(el);
