@@ -115,7 +115,7 @@ const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const hm = d => new Date(d).toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'});
 const mins = s => Math.round(s/60);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
-const MODE_ICON = {BUS:'<i class=gi-bus></i>',TRAM:'<i class=gi-tram></i>',SUBWAY:'<i class=gi-metro></i>',METRO:'<i class=gi-metro></i>',RAIL:'<i class=gi-train></i>',REGIONAL_RAIL:'<i class=gi-train></i>',REGIONAL_FAST_RAIL:'<i class=gi-train></i>',HIGHSPEED_RAIL:'<i class=gi-fast></i>',LONG_DISTANCE:'<i class=gi-fast></i>',NIGHT_RAIL:'<i class=gi-train></i>',SUBURBAN:'<i class=gi-train></i>',COACH:'<i class=gi-bus></i>',FERRY:'<i class=gi-ferry></i>',AIRPLANE:'<i class=gi-plane></i>',FUNICULAR:'<i class=gi-funi></i>',AERIAL_LIFT:'<i class=gi-cable></i>',WALK:'<svg class="walker" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="flex:none;vertical-align:-3px"><circle cx="13.5" cy="4" r="2"/><path d="M13 7.5c-1.2 0-2 .5-2.6 1.4L8 13l1.7 1 2-3.2.8 3.4L10 21h2.2l2-5 1.6 2.2V21H18v-3.8l-2.3-3.1-.6-2.8 1 1.5 3 1v-2l-2.2-.8-1.6-2.5c-.5-.7-1.3-1-2.3-1z"/></svg>',BIKE:'<i class=gi-bike></i>',CAR:'<i class=gi-car></i>'};
+const MODE_ICON = {BUS:'<i class=gi-bus></i>',TRAM:'<i class=gi-tram></i>',SUBWAY:'<i class=gi-metro></i>',METRO:'<i class=gi-metro></i>',RAIL:'<i class=gi-train></i>',REGIONAL_RAIL:'<i class=gi-train></i>',REGIONAL_FAST_RAIL:'<i class=gi-train></i>',HIGHSPEED_RAIL:'<i class=gi-fast></i>',LONG_DISTANCE:'<i class=gi-fast></i>',NIGHT_RAIL:'<i class=gi-train></i>',SUBURBAN:'<i class=gi-train></i>',COACH:'<i class=gi-bus></i>',FERRY:'<i class=gi-ferry></i>',AIRPLANE:'<i class=gi-plane></i>',FUNICULAR:'<i class=gi-funi></i>',AERIAL_LIFT:'<i class=gi-cable></i>',CABLE_CAR:'<i class=gi-cable></i>',GONDOLA:'<i class=gi-cable></i>',CHAIRLIFT:'<i class=gi-cable></i>',WALK:'<svg class="walker" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" style="flex:none;vertical-align:-3px"><circle cx="13.5" cy="4" r="2"/><path d="M13 7.5c-1.2 0-2 .5-2.6 1.4L8 13l1.7 1 2-3.2.8 3.4L10 21h2.2l2-5 1.6 2.2V21H18v-3.8l-2.3-3.1-.6-2.8 1 1.5 3 1v-2l-2.2-.8-1.6-2.5c-.5-.7-1.3-1-2.3-1z"/></svg>',BIKE:'<i class=gi-bike></i>',CAR:'<i class=gi-car></i>'};
 const TYPE_ICON = {STOP:'<i class=gi-stop></i>',ADDRESS:'<i class=gi-home></i>',PLACE:'<i class=gi-pin></i>'};
 
  
@@ -985,7 +985,7 @@ async function loadMoreJourneys(){
 }
 const MODE_COLOR={BUS:['#e30613','#fff'],COACH:['#e30613','#fff'],TRAM:['#00a650','#fff'],SUBWAY:['#0072bc','#fff'],METRO:['#0072bc','#fff'],
   SUBURBAN:['#0072bc','#fff'],REGIONAL_RAIL:['#2d327d','#fff'],REGIONAL_FAST_RAIL:['#2d327d','#fff'],RAIL:['#eb0000','#fff'],
-  LONG_DISTANCE:['#eb0000','#fff'],HIGHSPEED_RAIL:['#eb0000','#fff'],NIGHT_RAIL:['#1a1a2e','#fff'],FERRY:['#0aa0c8','#fff'],FUNICULAR:['#8e44ad','#fff'],AERIAL_LIFT:['#8e44ad','#fff']};
+  LONG_DISTANCE:['#eb0000','#fff'],HIGHSPEED_RAIL:['#eb0000','#fff'],NIGHT_RAIL:['#1a1a2e','#fff'],FERRY:['#0aa0c8','#fff'],FUNICULAR:['#8e44ad','#fff'],AERIAL_LIFT:['#8e44ad','#fff'],CABLE_CAR:['#8e44ad','#fff'],GONDOLA:['#8e44ad','#fff'],CHAIRLIFT:['#8e44ad','#fff']};
  
 const OSMC=(()=>{try{const c=JSON.parse(localStorage.getItem('bd_osmc')||'{}');return Date.now()-(c.t||0)<90*864e5?c:{t:Date.now(),m:{},miss:{}}}catch{return {t:Date.now(),m:{},miss:{}}}})();
 OSMC.a=OSMC.a||{};
@@ -1020,7 +1020,7 @@ async function osmFetchGroup(batch){
   if(!refs.length) return;
   const lats=batch.map(([,l])=>l.from.lat), lons=batch.map(([,l])=>l.from.lon), pad=0.012;
   const bbox=`${Math.min(...lats)-pad},${Math.min(...lons)-pad},${Math.max(...lats)+pad},${Math.max(...lons)+pad}`;
-  const q=`[out:json][timeout:8][bbox:${bbox}];relation[type=route][route~"^(bus|trolleybus|tram|train|subway|light_rail|ferry|funicular|monorail)$"][ref~"^(${refs.join('|')})$",i][colour];out tags;`;
+  const q=`[out:json][timeout:8][bbox:${bbox}];relation[type=route][route~"^(bus|trolleybus|tram|train|subway|light_rail|ferry|funicular|aerialway|monorail)$"][ref~"^(${refs.join('|')})$",i][colour];out tags;`;
   const els=await overpassRace(q);
   if(!els){ batch.forEach(([k,l])=>setTimeout(()=>osmWant(l),20000)); return }
   batch.forEach(([k,l])=>{
@@ -1108,22 +1108,24 @@ function lineColor(l){
   if(l.routeColor&&l.routeColor.toLowerCase()!=='ffffff') return ['#'+l.routeColor, l.routeTextColor?'#'+l.routeTextColor:'#fff'];
   return MODE_COLOR[l.mode]||['#636e80','#fff'];
 }
-/* métro, tram, bus, train et bateau : logo SVG propre dans le badge */
+/* métro, tram, bus, train, bateau, téléphérique et funiculaire : logo SVG propre dans le détail */
 const isMetroLeg=l=>/^(SUBWAY|METRO)$/i.test(l?.mode||'');
 const isTramLeg=l=>/^TRAM/i.test(l?.mode||'');
 const isBusLeg=l=>/^(BUS|COACH|TROLLEYBUS)$/i.test(l?.mode||'');
 const isTrainLeg=l=>/RAIL|LONG_DISTANCE|SUBURBAN|TRAIN/i.test(l?.mode||'')&&!isMetroLeg(l)&&!isTramLeg(l);
-const isBoatLeg=l=>/^(FERRY|BOAT)$/i.test(l?.mode||'');
+const isBoatLeg=l=>/^(FERRY|BOAT)$/i.test(l?.mode||''); const isCableCarLeg=l=>/^(AERIAL_LIFT|CABLE_CAR|GONDOLA|CHAIRLIFT)$/i.test(l?.mode||''); const isFunicularLeg=l=>/^FUNICULAR$/i.test(l?.mode||'');
 const metroSvg=(sz=16)=>`<svg class="metro-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9.2"/><path d="M6.8 16.8V7.4l5.2 5.8 5.2-5.8v9.4"/></svg>`;
 const tramSvg=(sz=16)=>`<svg class="tram-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7.5 2.8h9M12 2.8L8.6 6.4h6.8L12 2.8M12 6.4v1.8"/><rect x="4.6" y="8.2" width="14.8" height="9.6" rx="2.2"/><path d="M4.6 12.6h14.8M9.4 8.2v4.4M14.6 8.2v4.4"/><circle cx="8.2" cy="15.4" r=".4" fill="currentColor"/><circle cx="15.8" cy="15.4" r=".4" fill="currentColor"/><path d="M7 17.8l-2.2 3.4M17 17.8l2.2 3.4M4.8 21.2h14.4"/></svg>`;
 const busSvg=(sz=16)=>`<svg class="bus-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="4.4" y="3.4" width="15.2" height="13.4" rx="2.6"/><path d="M4.4 10.6h15.2M12 3.4v7.2"/><circle cx="8.2" cy="14" r=".4" fill="currentColor"/><circle cx="15.8" cy="14" r=".4" fill="currentColor"/><path d="M7 16.8v3M17 16.8v3M5.4 19.8h2.8M15.8 19.8h2.8"/></svg>`;
 const trainSvg=(sz=16)=>`<svg class="train-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5.4" y="3" width="13.2" height="13.8" rx="3.4"/><path d="M5.4 10.4h13.2"/><circle cx="9" cy="13.8" r=".4" fill="currentColor"/><circle cx="15" cy="13.8" r=".4" fill="currentColor"/><path d="M8.6 16.8L5.8 21M15.4 16.8L18.2 21M4.6 21h14.8"/></svg>`;
 const boatSvg=(sz=16)=>`<svg class="boat-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v7.4M12 4.2l4.6 6.2H12M12 6.4L8.6 10.4H12"/><path d="M3.4 13.4h17.2l-2.4 4.6H5.8z"/><path d="M2.6 21.2c1.8-1.3 3.4-1.3 5.2 0s3.4 1.3 5.2 0 3.4-1.3 5.2 0 2.8 1.1 4.2.4"/></svg>`;
-const modeSvg=(l,sz=16)=>isMetroLeg(l)?metroSvg(sz):isTramLeg(l)?tramSvg(sz):isBusLeg(l)?busSvg(sz):isTrainLeg(l)?trainSvg(sz):isBoatLeg(l)?boatSvg(sz):'';
+const cableCarSvg=(sz=16)=>`<svg class="cable-car-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.4 5.2L21.6 2.8M12 4v4.2"/><rect x="5" y="8.2" width="14" height="11.6" rx="3"/><path d="M5 13.4h14M12 8.2v5.2"/></svg>`;
+const funicularSvg=(sz=16)=>`<svg class="funicular-ic" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2.8 20.8L21.2 6.2"/><g transform="rotate(-38 12 12.5)"><rect x="7" y="9" width="10" height="7" rx="1.5"/><path d="M7 12.5h10M12 9v3.5"/></g></svg>`;
+const modeSvg=(l,sz=16)=>isMetroLeg(l)?metroSvg(sz):isTramLeg(l)?tramSvg(sz):isBusLeg(l)?busSvg(sz):isTrainLeg(l)?trainSvg(sz):isBoatLeg(l)?boatSvg(sz):isCableCarLeg(l)?cableCarSvg(sz):isFunicularLeg(l)?funicularSvg(sz):'';
 const walkSvg=(sz=21)=>`<svg class="walker" viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="currentColor" aria-hidden="true" style="flex:none;vertical-align:-4px"><circle cx="13.5" cy="4" r="2"/><path d="M13 7.5c-1.2 0-2 .5-2.6 1.4L8 13l1.7 1 2-3.2.8 3.4L10 21h2.2l2-5 1.6 2.2V21H18v-3.8l-2.3-3.1-.6-2.8 1 1.5 3 1v-2l-2.2-.8-1.6-2.5c-.5-.7-1.3-1-2.3-1z"/></svg>`;
-const modeLabel=l=>isMetroLeg(l)?'Métro':isTramLeg(l)?'Tram':isBusLeg(l)?'Bus':isTrainLeg(l)?'Train':isBoatLeg(l)?'Bateau':'';
+const modeLabel=l=>isMetroLeg(l)?'Métro':isTramLeg(l)?'Tram':isBusLeg(l)?'Bus':isTrainLeg(l)?'Train':isBoatLeg(l)?'Bateau':isCableCarLeg(l)?'Téléphérique':isFunicularLeg(l)?'Funiculaire':'';
 function badge(l,size){const [bg,fg]=lineColor(l);const rail=/RAIL|LONG|SUBURBAN/.test(l.mode);const lbl=modeLabel(l);
-  return `<span class="lb ${size}${rail?' rail':''}${lbl?' '+lbl.toLowerCase().replace('é','e'):''}" style="background:${bg};color:${fg}"${lbl?' title="'+lbl+'" aria-label="'+lbl+' ligne '+esc(l.routeShortName||l.displayName||'')+'"':''}>${esc(l.routeShortName||l.displayName||'?')}</span>`}
+  return `<span class="lb ${size}${rail?' rail':''}${lbl?' '+lbl.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase():''}" style="background:${bg};color:${fg}"${lbl?' title="'+lbl+'" aria-label="'+lbl+' ligne '+esc(l.routeShortName||l.displayName||'')+'"':''}>${esc(l.routeShortName||l.displayName||'?')}</span>`}
 function fmtDay(d){const t=new Date(d);return t.toLocaleDateString('fr-CH',{weekday:'short',day:'numeric',month:'short'})}
 function fmtMapCountdown(at){const t=fmtCd(Number(at));return t==='à quai'?t:'dans '+t}
 setInterval(()=>document.querySelectorAll('#mapSub .map-countdown').forEach(el=>{const text=fmtMapCountdown(el.dataset.at);if(el.textContent!==text)el.textContent=text}),1000);
@@ -1266,7 +1268,7 @@ function journeyHTML(it,i,tracked,suppressStartWalk=false){
     const kl=[l,ctx].find(x=>modeLabel(x)), klbl=kl?modeLabel(kl):'';
     const gare=!lbl&&!kl&&(rail||(l.mode!=='WALK'&&/\bgare\b|\bbahnhof\b|\bstation\b/i.test(nm)));
     const th=trackHTML(trk&&trk.name?trk:pl,ctx||l); const pre=!lbl&&kl?`<span class="gare">${modeSvg(kl,16)} ${klbl}</span> `:gare?'<span class="gare"><i class=gi-train></i> Train</span> ':'';
-    return `${pre}${esc(nm)}${th?` · ${klbl==='Train'||(!kl&&rail)?'Voie':'Quai'} ${th}`:''}` };
+    return `${pre}${esc(nm)}${th?` · ${klbl==='Train'||klbl==='Funiculaire'||(!kl&&rail)?'Voie':'Quai'} ${th}`:''}` };
   const legs=it.legs.map((l,li)=>({l,li})).filter(({l,li})=>!(suppressStartWalk&&li===0&&l.mode==='WALK')).map(({l,li})=>`<div class="leg${l.mode==='WALK'?' walk-row':''}${legCancelled(l)?' leg-cx':''}"${l.mode==='WALK'?` data-act="walk" data-leg="${li}"`:(l.mode!=='WALK'&&l.mode!=='BIKE'&&l.mode!=='CAR')?` data-act="stops" data-leg="${li}" role="button" tabindex="0" aria-label="Afficher les arrêts de ${esc(l.routeShortName||l.displayName||'cette ligne')}"`:''}><div class="t">${hm(l.startTime)}</div><div class="bar" style="background:${l.mode==='WALK'?'var(--muted)':lineColor(l)[0]}"></div><div style="flex:1;min-width:0">${l.mode==='WALK'?`<span class="muted">${walkSvg(21)} Marche ${Math.max(1,mins(l.duration))} min</span>`:`${badge(l,'mini')} <b>${esc(l.headsign||l.to?.name)}</b>${legCancelled(l)?'<span class="cx-tag">Supprimée</span>':''}`}
     ${l.mode==='WALK'?'':`<div class="muted" style="font-size:12px;margin-top:2px">${stopLine(l.from,l,null,l)}<br>${stopLine(l.to,l,null,l)}</div>`}</div></div>`).join('');
   const w0=it.legs[0], walk=!suppressStartWalk&&w0&&w0.mode==='WALK'&&w0!==ft?Math.max(1,mins(w0.duration)):0;
